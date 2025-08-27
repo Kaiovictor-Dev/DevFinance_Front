@@ -45,7 +45,7 @@ const Login = () => {
 
           <GoogleLoginButton
             onClick={handleLogin}
-            isLoading={authState.loading}
+            isLoading={false /* authState.loading */}
           />
 
           {authState.error && (
