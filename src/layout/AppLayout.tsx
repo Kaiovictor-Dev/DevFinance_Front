@@ -4,14 +4,14 @@ import Header from "../components/Header";
 
 const AppLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col ">
-      <Header></Header>
+    <div className="min-h-screen flex flex-col">
+      <Header />
 
       <main className="flex-grow py-6">
         <Outlet />
       </main>
 
-      <Footer></Footer>
+      <Footer />
     </div>
   );
 };
