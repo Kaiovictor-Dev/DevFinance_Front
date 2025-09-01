@@ -9,7 +9,9 @@ const Dashboard = () => {
 
   useEffect(() => {
     async function getTransactionsUser() {
-      const response = await getTransactions({ categoryId: "" });
+      const response = await getTransactions({
+        categoryId: "68a62f9de1ad4be3ad5993dd",
+      });
 
       console.log(response);
     }
