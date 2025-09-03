@@ -8,6 +8,7 @@ import type { TransactionSummary } from "../types/transactions";
 import Card from "../components/Card";
 import { ArrowDown, ArrowUp, Wallet } from "lucide-react";
 import { formatCurrency } from "../utils/formatters";
+import {} from "recharts";
 
 const initialSummary: TransactionSummary = {
   balance: 0,
@@ -77,8 +78,6 @@ const Dashboard = () => {
         <Card
           icon={<ArrowDown size={20} className="text-red-600" />}
           title="Despesas"
-          hover
-          glowEffect={summary.balance > 0}
         >
           <p
             className={`text-xl font-semibold mt-2 text-red-600
