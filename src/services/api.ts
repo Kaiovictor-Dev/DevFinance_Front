@@ -6,7 +6,7 @@ import { firebaseAuth } from "../config/firebase";
 
 export const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  timeout: 10000 /* 10 seg */,
+  timeout: 20000 /* 20 seg */,
 });
 
 api.interceptors.request.use(
