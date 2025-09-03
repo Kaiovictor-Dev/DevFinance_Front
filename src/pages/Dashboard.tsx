@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import MonthYearSelect from "../components/MonthYearSelect";
-import {
-  getTransactions,
-  getTransactionsSummary,
-} from "../services/transactionService";
+import { getTransactionsSummary } from "../services/transactionService";
 import type { TransactionSummary } from "../types/transactions";
 import Card from "../components/Card";
-import { ArrowDown, ArrowUp, Wallet } from "lucide-react";
+import { ArrowDown, ArrowUp, TrendingUp, Wallet } from "lucide-react";
 import { formatCurrency } from "../utils/formatters";
-import {} from "recharts";
+import {
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
 
 const initialSummary: TransactionSummary = {
   balance: 0,
@@ -33,6 +37,10 @@ const Dashboard = () => {
     loadTransactionsSummary();
   }, [month, year]);
 
+  const formatToolTipValue = (value: number | string): string => {
+    return formatCurrency(typeof value === "number" ? value : 0);
+  };
+
   return (
     <div className="container-app py-6">
       <div className="flex flex-col md:flex-row items-center justify-between md:itens-center mb-6">
@@ -48,7 +56,7 @@ const Dashboard = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card
-          icon={<Wallet size={20} className="text-primary-500" />}
+          icon={<Wallet size={20} className="text-primary-600" />}
           title="Saldo"
           hover
           glowEffect={summary.balance > 0}
@@ -85,6 +93,45 @@ const Dashboard = () => {
           >
             {formatCurrency(summary.totalExpenses)}
           </p>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-3 mb-6">
+        <Card
+          icon={<TrendingUp size={20} className="text-primary-500" />}
+          title="Despesas por Categoria"
+          className="min-h-80"
+        >
+          {summary.expensesByCategory.length > 0 ? (
+            <div className="h-72 mt-4">
+              <ResponsiveContainer>
+                <PieChart>
+                  <Pie
+                    data={summary.expensesByCategory}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    innerRadius={30}
+                    dataKey="amount"
+                    nameKey="categoryName"
+                  >
+                    {summary.expensesByCategory.map((entry) => (
+                      <Cell
+                        key={entry.categoryId}
+                        fill={entry.categoryColor}
+                      ></Cell>
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={formatToolTipValue} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-64 text-gray-500">
+              <p>Sem dados cadastrados nesse período</p>
+            </div>
+          )}
         </Card>
       </div>
     </div>
