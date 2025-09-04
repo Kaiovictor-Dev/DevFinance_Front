@@ -2,6 +2,7 @@ import type {
   TransactionFilter,
   Transaction,
   TransactionSummary,
+  MonthlyItem,
 } from "../types/transactions";
 import { api } from "./api";
 
@@ -24,5 +25,21 @@ export const getTransactionsSummary = async (
       year: String(year), // Converte para string
     },
   });
+  return response.data;
+};
+
+export const getTransactionsMonthly = async (
+  month: number,
+  year: number,
+  months?: number
+): Promise<{ history: MonthlyItem[] }> => {
+  const response = await api.get("/transactions/historical", {
+    params: {
+      month,
+      year,
+      months,
+    },
+  });
+
   return response.data;
 };
