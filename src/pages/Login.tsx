@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import { useAuth } from "../hooks/AuthContext";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const { signWithGoogle, authState } = useAuth();

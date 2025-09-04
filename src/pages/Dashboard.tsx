@@ -16,7 +16,6 @@ import {
   Legend,
   Pie,
   PieChart,
-  Rectangle,
   ResponsiveContainer,
   Tooltip,
   XAxis,
