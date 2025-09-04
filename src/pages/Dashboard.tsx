@@ -6,15 +6,21 @@ import {
 } from "../services/transactionService";
 import type { MonthlyItem, TransactionSummary } from "../types/transactions";
 import Card from "../components/Card";
-import { ArrowDown, ArrowUp, TrendingUp, Wallet } from "lucide-react";
+import { ArrowDown, ArrowUp, Calendar, TrendingUp, Wallet } from "lucide-react";
 import { formatCurrency } from "../utils/formatters";
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
   Cell,
   Legend,
   Pie,
   PieChart,
+  Rectangle,
   ResponsiveContainer,
   Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
 
 const initialSummary: TransactionSummary = {
@@ -43,7 +49,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     async function loadTransactionsMonthly() {
-      const response = await getTransactionsMonthly(month, year);
+      const response = await getTransactionsMonthly(month, year, 4);
 
       console.log(response);
       setMonthlyItemsData(response.history);
@@ -147,6 +153,50 @@ const Dashboard = () => {
               <p>Sem dados cadastrados nesse período</p>
             </div>
           )}
+        </Card>
+
+        <Card
+          icon={<Calendar size={20} className="text-primary-500" />}
+          title="Histórico Mensal"
+          className="min-h-80 p-2.5"
+        >
+          <div className="h-72 mt-4">
+            {monthlyItemsData.length > 0 ? (
+              <ResponsiveContainer>
+                <BarChart data={monthlyItemsData} margin={{ left: 40 }}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="rgba(255,255,255, 0.1)"
+                  />
+                  <XAxis
+                    dataKey="name"
+                    stroke="#94A3B8"
+                    tick={{ style: { textTransform: "capitalize" } }}
+                  />
+                  <YAxis
+                    stroke="#94A3B8"
+                    tickFormatter={formatCurrency}
+                    tick={{ style: { fontSize: 13 } }}
+                  />
+                  <Tooltip
+                    formatter={formatCurrency}
+                    contentStyle={{
+                      backgroundColor: "#1A1A1A",
+                      borderColor: "#2A2A2A",
+                    }}
+                    labelStyle={{ color: "#f8f8f8" }}
+                  />
+                  <Legend />
+                  <Bar dataKey="expenses" name="Despesas" fill="#FF6394" />
+                  <Bar dataKey="income" name="Receitas" fill="#37E359" />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex items-center justify-center h-64 text-gray-500">
+                <p>Sem dados cadastrados nesse período</p>
+              </div>
+            )}
+          </div>
         </Card>
       </div>
     </div>
