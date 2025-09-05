@@ -1,4 +1,4 @@
-import { AlertCircle, Plus, Search } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowUp, Plus, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import MonthYearSelect from "../components/MonthYearSelect";
 import { useEffect, useState } from "react";
@@ -7,6 +7,7 @@ import Card from "../components/Card";
 import type { Transaction } from "../types/transactions";
 import { getTransactions } from "../services/transactionService";
 import Button from "../components/Button";
+import { formatDate } from "../utils/formatters";
 
 const Transactions = () => {
   const currentDate = new Date();
@@ -91,7 +92,80 @@ const Transactions = () => {
             </Link>
           </div>
         ) : (
-          <div>Olá</div>
+          <div className=" overflow-x-auto">
+            <table className="divide-y divide-gray-700 min-h-full">
+              <thead>
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-400 uppercase "
+                  >
+                    Descrição
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-400 uppercase "
+                  >
+                    Data
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-400 uppercase "
+                  >
+                    Categoria
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-400 uppercase "
+                  >
+                    Valor
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-400 uppercase "
+                  >
+                    {""}
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-700">
+                {transactions.map((transaction) => (
+                  <tr key={transaction.id} className="hover:bg-gray-800">
+                    <td className="px-6 py-4 text-sm text-gray-400 white-space-nowrap">
+                      <div className="flex items-center">
+                        <div className="mr-2">
+                          {transaction.type === "income" ? (
+                            <ArrowUp className="w-4 h-4 text-green-500" />
+                          ) : (
+                            <ArrowDown className="w-4 h-4 text-red-600" />
+                          )}
+                        </div>
+                        <span className="text-sm font-medium text-gray-50">
+                          {transaction.description}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className="px-6 py-4 text-sm text-gray-400 white-space-nowrap">
+                      {formatDate(transaction.date)}
+                    </td>
+
+                    <td className="px-6 py-4 text-sm  white-space-nowrap">
+                      <div className="flex items-center">
+                        <div
+                          className="h-2 w-2 rounded-full mr-2"
+                          style={{
+                            backgroundColor: transaction.category.color,
+                          }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </div>
