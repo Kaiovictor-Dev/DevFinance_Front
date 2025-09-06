@@ -1,4 +1,12 @@
-import { AlertCircle, ArrowDown, ArrowUp, Plus, Search } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  Loader2,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import MonthYearSelect from "../components/MonthYearSelect";
 import { useEffect, useState } from "react";
@@ -7,7 +15,7 @@ import Card from "../components/Card";
 import type { Transaction } from "../types/transactions";
 import { getTransactions } from "../services/transactionService";
 import Button from "../components/Button";
-import { formatDate } from "../utils/formatters";
+import { formatCurrency, formatDate } from "../utils/formatters";
 
 const Transactions = () => {
   const currentDate = new Date();
@@ -16,6 +24,7 @@ const Transactions = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [deleteId, setDeleteId] = useState<string>("");
 
   const fetchTransactions = async (): Promise<void> => {
     try {
@@ -31,6 +40,8 @@ const Transactions = () => {
       setLoading(false);
     }
   };
+
+  const handleDelete = (id: string): void => {};
 
   useEffect(() => {
     fetchTransactions();
@@ -147,11 +158,11 @@ const Transactions = () => {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-sm text-gray-400 white-space-nowrap">
+                    <td className="px-6 py-4 text-sm white-space-nowrap">
                       {formatDate(transaction.date)}
                     </td>
 
-                    <td className="px-6 py-4 text-sm  white-space-nowrap">
+                    <td className="px-6 py-4 text-sm white-space-nowrap">
                       <div className="flex items-center">
                         <div
                           className="h-2 w-2 rounded-full mr-2"
@@ -159,7 +170,37 @@ const Transactions = () => {
                             backgroundColor: transaction.category.color,
                           }}
                         />
+                        <span className="text-sm font-medium text-gray-400">
+                          {transaction.category.name}
+                        </span>
                       </div>
+                    </td>
+
+                    <td className=" px-6 py-4 white-space-nowrap">
+                      <span
+                        className={` ${
+                          transaction.type === "income"
+                            ? "text-primary-500"
+                            : "text-red-600"
+                        }`}
+                      >
+                        {formatCurrency(transaction.amount)}
+                      </span>
+                    </td>
+
+                    <td className=" px-6 py-4 white-space-nowrap cursor-pointer">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(transaction.id)}
+                        className=" text-red-600 hover:text-red-500 rounded-full cursor-pointer"
+                        disabled={deleteId === transaction.id}
+                      >
+                        {deleteId === transaction.id ? (
+                          <span className="inline-block w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></span>
+                        ) : (
+                          <Trash2 className="w-4 h-4 " />
+                        )}
+                      </button>
                     </td>
                   </tr>
                 ))}
