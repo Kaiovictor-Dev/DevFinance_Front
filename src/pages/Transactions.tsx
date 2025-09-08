@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import MonthYearSelect from "../components/MonthYearSelect";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import Input from "../components/Input";
 import Card from "../components/Card";
 import type { Transaction } from "../types/transactions";
@@ -27,7 +27,11 @@ const Transactions = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [filteredTransactions, setFilteredTransactions] = useState<
+    Transaction[]
+  >([]);
   const [deleteId, setDeleteId] = useState<string>("");
+  const [searchText, setSearchText] = useState<string>("");
 
   const fetchTransactions = async (): Promise<void> => {
     try {
@@ -37,6 +41,7 @@ const Transactions = () => {
       const data = await getTransactions({ month, year });
 
       setTransactions(data);
+      setFilteredTransactions(data);
     } catch (error) {
       setError("Erro ao buscar transações, tente novamente");
     } finally {
@@ -62,6 +67,17 @@ const Transactions = () => {
     if (window.confirm("Tem certeza que deseja excluir essa transação?")) {
       handleDelete(id);
     }
+  };
+
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setSearchText(event.target.value);
+    setFilteredTransactions(
+      transactions.filter((transaction) =>
+        transaction.description
+          .toUpperCase()
+          .includes(event.target.value.toUpperCase())
+      )
+    );
   };
 
   useEffect(() => {
@@ -94,6 +110,8 @@ const Transactions = () => {
             placeholder="Buscar Transações"
             icon={<Search className="w-4 h-4" />}
             fullWidth
+            onChange={handleSearchChange}
+            value={searchText}
           />
         </Card>
       </Card>
@@ -162,7 +180,7 @@ const Transactions = () => {
               </thead>
 
               <tbody className="divide-y divide-gray-700">
-                {transactions.map((transaction) => (
+                {filteredTransactions.map((transaction) => (
                   <tr key={transaction.id} className="hover:bg-gray-800">
                     <td className="px-3 py-4 text-sm text-gray-400 white-space-nowrap">
                       <div className="flex items-center">
