@@ -2,7 +2,6 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
-  Loader2,
   Plus,
   Search,
   Trash2,
