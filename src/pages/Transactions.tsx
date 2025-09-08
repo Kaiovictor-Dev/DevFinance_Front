@@ -13,9 +13,13 @@ import { useEffect, useState } from "react";
 import Input from "../components/Input";
 import Card from "../components/Card";
 import type { Transaction } from "../types/transactions";
-import { getTransactions } from "../services/transactionService";
+import {
+  deleteTransactions,
+  getTransactions,
+} from "../services/transactionService";
 import Button from "../components/Button";
 import { formatCurrency, formatDate } from "../utils/formatters";
+import { toast } from "react-toastify";
 
 const Transactions = () => {
   const currentDate = new Date();
@@ -41,7 +45,25 @@ const Transactions = () => {
     }
   };
 
-  const handleDelete = (id: string): void => {};
+  const handleDelete = async (id: string): Promise<void> => {
+    try {
+      setDeleteId(id);
+      await deleteTransactions(id);
+      toast.success("Transação excluida com sucesso");
+      setTransactions((prev) => prev.filter((t) => t.id !== id));
+    } catch (error) {
+      console.error(error);
+      toast.error("Erro ao excluir transação");
+    } finally {
+      setDeleteId("");
+    }
+  };
+
+  const confirmDelete = (id: string): void => {
+    if (window.confirm("Tem certeza que deseja excluir essa transação?")) {
+      handleDelete(id);
+    }
+  };
 
   useEffect(() => {
     fetchTransactions();
@@ -104,7 +126,7 @@ const Transactions = () => {
           </div>
         ) : (
           <div className=" overflow-x-auto">
-            <table className="divide-y divide-gray-700 min-h-full">
+            <table className="divide-y divide-gray-700 min-h-full w-full">
               <thead>
                 <tr>
                   <th
@@ -143,7 +165,7 @@ const Transactions = () => {
               <tbody className="divide-y divide-gray-700">
                 {transactions.map((transaction) => (
                   <tr key={transaction.id} className="hover:bg-gray-800">
-                    <td className="px-6 py-4 text-sm text-gray-400 white-space-nowrap">
+                    <td className="px-3 py-4 text-sm text-gray-400 white-space-nowrap">
                       <div className="flex items-center">
                         <div className="mr-2">
                           {transaction.type === "income" ? (
@@ -158,11 +180,11 @@ const Transactions = () => {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-sm white-space-nowrap">
+                    <td className="px-3 py-4 text-sm white-space-nowrap">
                       {formatDate(transaction.date)}
                     </td>
 
-                    <td className="px-6 py-4 text-sm white-space-nowrap">
+                    <td className="px-3 py-4 text-sm white-space-nowrap">
                       <div className="flex items-center">
                         <div
                           className="h-2 w-2 rounded-full mr-2"
@@ -176,7 +198,7 @@ const Transactions = () => {
                       </div>
                     </td>
 
-                    <td className=" px-6 py-4 white-space-nowrap">
+                    <td className=" px-3 py-4 white-space-nowrap">
                       <span
                         className={` ${
                           transaction.type === "income"
@@ -188,10 +210,10 @@ const Transactions = () => {
                       </span>
                     </td>
 
-                    <td className=" px-6 py-4 white-space-nowrap cursor-pointer">
+                    <td className=" px-3 py-4 white-space-nowrap cursor-pointer">
                       <button
                         type="button"
-                        onClick={() => handleDelete(transaction.id)}
+                        onClick={() => confirmDelete(transaction.id)}
                         className=" text-red-600 hover:text-red-500 rounded-full cursor-pointer"
                         disabled={deleteId === transaction.id}
                       >
