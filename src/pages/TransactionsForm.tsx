@@ -1,12 +1,21 @@
-import { useEffect, useId, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import type { TransactionType } from "../types/transactions";
 import { getCategories } from "../services/categoryService";
 import type { Category } from "../types/category";
 import Card from "../components/Card";
 import TransactionTypesSelector from "../components/TransactionTypesSelector";
 import Input from "../components/Input";
-import { Calendar, DollarSign, Edit3, FileText, Tag } from "lucide-react";
+import { Calendar, DollarSign, Edit3, Save, Tag } from "lucide-react";
 import Select from "../components/Select";
+import Button from "../components/Button";
+import { useNavigate } from "react-router-dom";
+import { NumericFormat } from "react-number-format";
 
 interface FormData {
   description: string;
@@ -28,6 +37,7 @@ const TransactionsForm = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const formId = useId();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCategories = async (): Promise<void> => {
@@ -59,7 +69,14 @@ const TransactionsForm = () => {
     }));
   };
 
-  const handleSubmit = () => {};
+  const handleSubmit = async (event: FormEvent): Promise<void> => {
+    event.preventDefault();
+    console.log(event);
+  };
+
+  const handleCancel = () => {
+    navigate("/transacoes");
+  };
 
   return (
     <div className="container-app py-8">
@@ -80,25 +97,34 @@ const TransactionsForm = () => {
             </div>
 
             <Input
-              label="Descricão"
+              label="Descrição"
               name="description"
               value={formData.description}
               onChange={handleChange}
               icon={<Edit3 className="w-4 h-4" />}
               placeholder="Supermercado, Aluguel, etc..."
             />
-            <Input
+
+            <NumericFormat
               label="Valor"
               name="amount"
-              type="number"
-              step="0.01"
-              min="0.01"
               value={formData.amount}
-              onChange={handleChange}
+              onValueChange={(values) => {
+                const { floatValue } = values;
+                setFormData((prev) => ({
+                  ...prev,
+                  amount: floatValue || 0,
+                }));
+              }}
+              thousandSeparator="."
+              decimalSeparator=","
+              prefix="R$ "
               placeholder="R$0,00"
-              icon={<DollarSign className="w-4 h-4" />}
+              customInput={Input}
               required
+              icon={<DollarSign className="w-4 h-4" />}
             />
+
             <Input
               label="Data"
               name="date"
@@ -108,23 +134,37 @@ const TransactionsForm = () => {
               icon={<Calendar className="w-4 h-4" />}
               required
             />
-          </form>
 
-          <Select
-            label="Categoria"
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            icon={<Tag className="w-4 h-4" />}
-            required
-            options={[
-              { value: "", label: "Selecione uma categoria" },
-              ...filteredCategories.map((category) => ({
-                value: category.id,
-                label: category.name,
-              })),
-            ]}
-          />
+            <Select
+              label="Categoria"
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+              icon={<Tag className="w-4 h-4" />}
+              required
+              options={[
+                { value: "", label: "Selecione uma categoria" },
+                ...filteredCategories.map((category) => ({
+                  value: category.id,
+                  label: category.name,
+                })),
+              ]}
+            />
+
+            <div className="flex justify-end space-x-3 mt-2">
+              <Button variant="outline" onClick={handleCancel} type="button">
+                Cancelar
+              </Button>
+
+              <Button
+                type="submit"
+                variant={formData.type === "expense" ? "danger" : "success"}
+              >
+                <Save className="mr-2 h-4 w-4" />
+                Salvar
+              </Button>
+            </div>
+          </form>
         </Card>
       </div>
     </div>
