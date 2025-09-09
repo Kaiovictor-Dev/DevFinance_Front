@@ -11,7 +11,14 @@ import type { Category } from "../types/category";
 import Card from "../components/Card";
 import TransactionTypesSelector from "../components/TransactionTypesSelector";
 import Input from "../components/Input";
-import { Calendar, DollarSign, Edit3, Save, Tag } from "lucide-react";
+import {
+  AlertCircle,
+  Calendar,
+  DollarSign,
+  Edit3,
+  Save,
+  Tag,
+} from "lucide-react";
 import Select from "../components/Select";
 import Button from "../components/Button";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +28,7 @@ interface FormData {
   description: string;
   amount: number;
   date: string;
-  category: string;
+  categoryId: string;
   type: TransactionType;
 }
 
@@ -29,13 +36,14 @@ const initialFormData: FormData = {
   description: "",
   amount: 0,
   date: "",
-  category: "",
+  categoryId: "",
   type: "expense",
 };
 
 const TransactionsForm = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [error, setError] = useState<string | null>(null);
   const formId = useId();
   const navigate = useNavigate();
 
@@ -51,6 +59,23 @@ const TransactionsForm = () => {
   const filteredCategories = categories.filter(
     (category) => category.type === formData.type
   );
+
+  const validateForm = (): boolean => {
+    if (
+      !formData.description ||
+      !formData.amount ||
+      !formData.date ||
+      !formData.categoryId
+    ) {
+      setError("Preencha todos os campos");
+      return false;
+    }
+    if (formData.amount <= 0) {
+      setError("O valor deve ser maior que zero");
+      return false;
+    }
+    return true;
+  };
 
   const handleTransactionType = (itemType: TransactionType) => {
     setFormData((prev) => ({
@@ -71,7 +96,14 @@ const TransactionsForm = () => {
 
   const handleSubmit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
-    console.log(event);
+
+    try {
+      if (!validateForm()) {
+        return;
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleCancel = () => {
@@ -84,6 +116,13 @@ const TransactionsForm = () => {
         <h1 className="text-2xl font-bold mb-6">Nova Transação</h1>
 
         <Card>
+          {error && (
+            <div className="flex items-center bg-red-300 border border-red-700 rounded-xl p-4 mb-6 gap-2 ">
+              <AlertCircle className="w-5 h-5 text-red-700" />
+              <p className="text-red-700 ">{error}</p>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit}>
             <div className="mb-4 flex gap-2 flex-col">
               <label htmlFor={formId} className="mb-4">
@@ -121,7 +160,6 @@ const TransactionsForm = () => {
               prefix="R$ "
               placeholder="R$0,00"
               customInput={Input}
-              required
               icon={<DollarSign className="w-4 h-4" />}
             />
 
@@ -132,16 +170,14 @@ const TransactionsForm = () => {
               value={formData.date}
               onChange={handleChange}
               icon={<Calendar className="w-4 h-4" />}
-              required
             />
 
             <Select
               label="Categoria"
-              name="category"
-              value={formData.category}
+              name="categoryId"
+              value={formData.categoryId}
               onChange={handleChange}
               icon={<Tag className="w-4 h-4" />}
-              required
               options={[
                 { value: "", label: "Selecione uma categoria" },
                 ...filteredCategories.map((category) => ({
