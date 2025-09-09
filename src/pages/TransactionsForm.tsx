@@ -5,7 +5,7 @@ import type { Category } from "../types/category";
 import Card from "../components/Card";
 import TransactionTypesSelector from "../components/TransactionTypesSelector";
 import Input from "../components/Input";
-import { Calendar, DollarSign, Tag } from "lucide-react";
+import { Calendar, DollarSign, Edit3, FileText, Tag } from "lucide-react";
 import Select from "../components/Select";
 
 interface FormData {
@@ -62,14 +62,16 @@ const TransactionsForm = () => {
   const handleSubmit = () => {};
 
   return (
-    <div>
-      <div>
-        <h1>Nova Transação</h1>
+    <div className="container-app py-8">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-2xl font-bold mb-6">Nova Transação</h1>
 
         <Card>
           <form onSubmit={handleSubmit}>
-            <div className="mb-4">
-              <label htmlFor={formId}></label>
+            <div className="mb-4 flex gap-2 flex-col">
+              <label htmlFor={formId} className="mb-4">
+                Tipo de Transação
+              </label>
               <TransactionTypesSelector
                 id={formId}
                 value={formData.type}
@@ -82,7 +84,8 @@ const TransactionsForm = () => {
               name="description"
               value={formData.description}
               onChange={handleChange}
-              placeholder="Ex:Supermercado, Aluguel, etc..."
+              icon={<Edit3 className="w-4 h-4" />}
+              placeholder="Supermercado, Aluguel, etc..."
             />
             <Input
               label="Valor"
@@ -102,27 +105,27 @@ const TransactionsForm = () => {
               type="date"
               value={formData.date}
               onChange={handleChange}
-              icon={<Calendar />}
+              icon={<Calendar className="w-4 h-4" />}
               required
             />
           </form>
-        </Card>
 
-        <Select
-          label="Categoria"
-          name="category"
-          value={formData.category}
-          onChange={handleChange}
-          icon={<Tag className="w-4 h-4" />}
-          required
-          options={[
-            { value: "", label: "Selecione uma categoria" },
-            ...filteredCategories.map((category) => ({
-              value: category.id,
-              label: category.name,
-            })),
-          ]}
-        />
+          <Select
+            label="Categoria"
+            name="category"
+            value={formData.category}
+            onChange={handleChange}
+            icon={<Tag className="w-4 h-4" />}
+            required
+            options={[
+              { value: "", label: "Selecione uma categoria" },
+              ...filteredCategories.map((category) => ({
+                value: category.id,
+                label: category.name,
+              })),
+            ]}
+          />
+        </Card>
       </div>
     </div>
   );
