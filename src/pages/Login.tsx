@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import { useAuth } from "../hooks/AuthContext";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const { signWithGoogle, authState } = useAuth();
@@ -45,7 +45,7 @@ const Login = () => {
 
           <GoogleLoginButton
             onClick={handleLogin}
-            isLoading={authState.loading}
+            isLoading={false /* authState.loading */}
           />
 
           {authState.error && (

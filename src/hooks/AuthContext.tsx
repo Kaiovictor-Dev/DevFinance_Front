@@ -8,10 +8,10 @@ import {
 import type { AuthState } from "../types/auth";
 import { firebaseAuth, googleAuthProvider } from "../config/firebase";
 import {
-  signInWithRedirect,
-  getRedirectResult,
+  /*   getRedirectResult, */
   onAuthStateChanged,
   signOut as firebaseSignOut,
+  signInWithPopup,
 } from "firebase/auth";
 
 interface AuthContextProps {
@@ -33,6 +33,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(
       firebaseAuth,
       (user) => {
+        console.log("✅Usuário logado ", user);
         if (user) {
           setAuthState({
             user: {
@@ -56,13 +57,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.error("Erro ao verificar o estado de autenticação:", error);
         setAuthState({
           user: null,
-          error: "Erro no sistema",
+          error: error.message,
           loading: false,
         });
       }
     );
 
-    getRedirectResult(firebaseAuth)
+    /*  getRedirectResult(firebaseAuth)
       .then((result) => {
         if (result?.user) {
           console.log("Usuário logado via getRedirectResult:", result.user);
@@ -89,7 +90,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           loading: false,
         });
       });
-
+ */
     return () => unsubscribe();
   }, []);
 
@@ -97,16 +98,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setAuthState((prev) => ({
       ...prev,
       loading: true,
-      error: null,
     }));
 
     try {
-      await signInWithRedirect(firebaseAuth, googleAuthProvider);
+      await signInWithPopup(firebaseAuth, googleAuthProvider);
     } catch (error) {
-      console.error("Erro ao tentar logar:", error);
+      const message =
+        error instanceof Error ? error.message : "Erro ao tentar logar";
+
       setAuthState((prev) => ({
         ...prev,
-        error: "Erro no sistema",
+        error: message,
         loading: false,
       }));
     }
@@ -120,16 +122,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       await firebaseSignOut(firebaseAuth);
-      setAuthState({
+      /*  setAuthState({
         user: null,
         error: null,
         loading: false,
-      });
+      }); */
     } catch (error) {
-      console.error("Erro ao deslogar:", error);
+      const message =
+        error instanceof Error ? error.message : "Erro ao tentar logar";
       setAuthState((prev) => ({
         ...prev,
-        error: "Erro no sistema",
+        error: message,
         loading: false,
       }));
     }

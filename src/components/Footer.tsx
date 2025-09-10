@@ -1,8 +1,11 @@
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
   return (
-    <footer>
-      <div>
-        <p>&copy; 2023 DevFinance. Todos os direitos reservados.</p>
+    <footer className="bg-gray-800 border-t border-gray-700 py-4 ">
+      <div className="container-app">
+        <p className="text-sm text-gray-400 text-center">
+          FinCode {currentYear} - Desenvolvido por <strong>Kaio Victor.</strong>
+        </p>
       </div>
     </footer>
   );

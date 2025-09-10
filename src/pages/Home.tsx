@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import Button from "../components/Button";
 import { Wallet, CreditCard, List, TrendingUp } from "lucide-react";
 
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 
 interface Feature {
   icon: JSX.Element;
