@@ -33,3 +33,11 @@ export interface MonthlyItem {
   expenses: number;
   income: number;
 }
+
+export interface CreateTransactionDTO {
+  description: string;
+  amount: number;
+  date: string | Date;
+  type: TransactionType;
+  categoryId: string;
+}

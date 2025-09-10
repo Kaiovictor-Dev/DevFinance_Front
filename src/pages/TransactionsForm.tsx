@@ -5,7 +5,10 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import type { TransactionType } from "../types/transactions";
+import type {
+  CreateTransactionDTO,
+  TransactionType,
+} from "../types/transactions";
 import { getCategories } from "../services/categoryService";
 import type { Category } from "../types/category";
 import Card from "../components/Card";
@@ -23,6 +26,8 @@ import Select from "../components/Select";
 import Button from "../components/Button";
 import { useNavigate } from "react-router-dom";
 import { NumericFormat } from "react-number-format";
+import { createTransaction } from "../services/transactionService";
+import { toast } from "react-toastify";
 
 interface FormData {
   description: string;
@@ -96,13 +101,27 @@ const TransactionsForm = () => {
 
   const handleSubmit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
+    setError(null);
 
     try {
       if (!validateForm()) {
         return;
       }
+
+      const transactionData: CreateTransactionDTO = {
+        description: formData.description,
+        amount: formData.amount,
+        date: new Date(formData.date).toISOString(),
+        type: formData.type,
+        categoryId: formData.categoryId,
+      };
+
+      await createTransaction(transactionData);
+
+      toast.success("Transação criada com sucesso");
+      navigate("/transacoes");
     } catch (error) {
-      console.error(error);
+      toast.error("Erro ao criar transação, tente novamente");
     }
   };
 
