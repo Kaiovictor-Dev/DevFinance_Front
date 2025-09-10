@@ -1,8 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/AuthContext";
 import { useState } from "react";
-import { Activity, LogIn, LogOut } from "lucide-react";
-import Login from "../pages/Login";
+import { Activity, LogIn, LogOut, Menu, X } from "lucide-react";
 
 interface NavLink {
   name: string;
@@ -28,7 +27,12 @@ const Header = () => {
   ];
 
   const handlesingOut = (): void => {
+    setIsOpen(false);
     signOut();
+  };
+
+  const ChangeMenu = (): void => {
+    setIsOpen(!isOpen);
   };
 
   const renderAvatar = () => {
@@ -109,8 +113,70 @@ const Header = () => {
               </Link>
             )}
           </div>
+
+          {/* MENU MOBILE */}
+
+          <div className="md:hidden flex items-center">
+            <button
+              type="button"
+              className=" text-gray-400 p-2 rounded-lg hover:bg-gray-800 transition-colors "
+              onClick={ChangeMenu}
+            >
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </div>
+
+      {isOpen && (
+        <div>
+          <div>
+            {isAuthenticated ? (
+              <>
+                <nav className="space-y-1">
+                  {navLinks.map((link) => (
+                    <Link
+                      to={link.path}
+                      key={link.path}
+                      className={`block p-5 rounded-lg ${
+                        pathname === link.path
+                          ? "text-primary-500 bg-gray-800 font-medium"
+                          : "text-gray-400 hover:bg-gray-800 hover:text-primary-500"
+                      }`}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                </nav>
+
+                <div className="flex items-center justify-between p-4 border-t border-gray-700">
+                  <div className="flex items-center space-x-2">
+                    {renderAvatar()}
+                    <span>{authState.user?.displayName}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlesingOut}
+                    className="text-gray-400 p-2 rounded-full hover:text-white hover:bg-red-600 *:transition-colors cursor-pointer"
+                  >
+                    <LogOut size={20} />
+                  </button>
+                </div>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="bg-primary-500 text-gray-800 font-semibold px-5 py-2.5 rounded-2xl flex items-center justify-center hover:bg-primary-500 transition-all"
+                onClick={() => setIsOpen(false)}
+              >
+                Entrar
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };
