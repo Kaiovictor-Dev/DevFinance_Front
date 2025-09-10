@@ -49,6 +49,7 @@ const TransactionsForm = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
   const formId = useId();
   const navigate = useNavigate();
 
@@ -101,6 +102,7 @@ const TransactionsForm = () => {
 
   const handleSubmit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
+    setLoading(true);
     setError(null);
 
     try {
@@ -111,7 +113,7 @@ const TransactionsForm = () => {
       const transactionData: CreateTransactionDTO = {
         description: formData.description,
         amount: formData.amount,
-        date: new Date(formData.date).toISOString(),
+        date: `${formData.date}T12:00:00.000Z`,
         type: formData.type,
         categoryId: formData.categoryId,
       };
@@ -122,6 +124,8 @@ const TransactionsForm = () => {
       navigate("/transacoes");
     } catch (error) {
       toast.error("Erro ao criar transação, tente novamente");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -207,15 +211,27 @@ const TransactionsForm = () => {
             />
 
             <div className="flex justify-end space-x-3 mt-2">
-              <Button variant="outline" onClick={handleCancel} type="button">
+              <Button
+                variant="outline"
+                onClick={handleCancel}
+                type="button"
+                disabled={loading}
+              >
                 Cancelar
               </Button>
 
               <Button
+                disabled={loading}
                 type="submit"
                 variant={formData.type === "expense" ? "danger" : "success"}
               >
-                <Save className="mr-2 h-4 w-4" />
+                {loading ? (
+                  <div className="flex items-center justify-center ">
+                    <div className="w-4 h-4 border-4 border-gray-700 border-t-transparent rounded-full animate-spin " />
+                  </div>
+                ) : (
+                  <Save className="mr-2 h-4 w-4" />
+                )}
                 Salvar
               </Button>
             </div>
