@@ -33,7 +33,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(
       firebaseAuth,
       (user) => {
-        console.log("✅Usuário logado ", user);
         if (user) {
           setAuthState({
             user: {
