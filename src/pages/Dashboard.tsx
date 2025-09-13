@@ -50,7 +50,6 @@ const Dashboard = () => {
     async function loadTransactionsMonthly() {
       const response = await getTransactionsMonthly(month, year, 4);
 
-      console.log(response);
       setMonthlyItemsData(response.history);
     }
 
