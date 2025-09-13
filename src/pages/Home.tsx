@@ -73,7 +73,7 @@ const Home = () => {
           <div className="container-app">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-white mb-4">
-                Recursos do DevFinance
+                Recursos da FinCode
               </h2>
               <p className="text-lg text-white mx-2-2xl mx-auto">
                 Nossa plataforma oferece tudo o que você precisa para manter
