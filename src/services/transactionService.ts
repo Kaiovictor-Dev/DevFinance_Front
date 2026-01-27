@@ -8,7 +8,7 @@ import type {
 import { api } from "./api";
 
 export const getTransactions = async (
-  filter?: Partial<TransactionFilter>
+  filter?: Partial<TransactionFilter>,
 ): Promise<Transaction[]> => {
   const response = await api.get<Transaction[]>("/transactions", {
     params: filter,
@@ -18,7 +18,7 @@ export const getTransactions = async (
 
 export const getTransactionsSummary = async (
   month: number,
-  year: number
+  year: number,
 ): Promise<TransactionSummary> => {
   const response = await api.get<TransactionSummary>("/transactions/summary", {
     params: {
@@ -32,7 +32,7 @@ export const getTransactionsSummary = async (
 export const getTransactionsMonthly = async (
   month: number,
   year: number,
-  months?: number
+  months?: number,
 ): Promise<{ history: MonthlyItem[] }> => {
   const response = await api.get("/transactions/historical", {
     params: {
@@ -50,11 +50,11 @@ export const deleteTransactions = async (id: string): Promise<void> => {
 };
 
 export const createTransaction = async (
-  transactionData: CreateTransactionDTO
+  transactionData: CreateTransactionDTO,
 ): Promise<Transaction> => {
   const response = await api.post<Transaction>(
     "/transactions",
-    transactionData
+    transactionData,
   );
 
   return response.data;

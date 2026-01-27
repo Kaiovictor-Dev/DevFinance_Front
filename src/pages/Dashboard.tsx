@@ -6,7 +6,14 @@ import {
 } from "../services/transactionService";
 import type { MonthlyItem, TransactionSummary } from "../types/transactions";
 import Card from "../components/Card";
-import { ArrowDown, ArrowUp, Calendar, TrendingUp, Wallet } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Calendar,
+  TrendingUp,
+  Wallet,
+  FileText,
+} from "lucide-react";
 import { formatCurrency } from "../utils/formatters";
 import {
   Bar,
@@ -21,6 +28,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { generateFinancialReport } from "../utils/PdfGenerator"; // Importe a função que criamos acima
 
 const initialSummary: TransactionSummary = {
   balance: 0,
@@ -35,24 +43,21 @@ const Dashboard = () => {
   const [month, setMonth] = useState(currentDate.getMonth() + 1);
   const [summary, setSummary] = useState<TransactionSummary>(initialSummary);
   const [monthlyItemsData, setMonthlyItemsData] = useState<MonthlyItem[]>([]);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
 
   useEffect(() => {
     async function loadTransactionsSummary() {
       const response = await getTransactionsSummary(month, year);
-
       setSummary(response);
     }
-
     loadTransactionsSummary();
   }, [month, year]);
 
   useEffect(() => {
     async function loadTransactionsMonthly() {
       const response = await getTransactionsMonthly(month, year, 4);
-
       setMonthlyItemsData(response.history);
     }
-
     loadTransactionsMonthly();
   }, [month, year]);
 
@@ -60,17 +65,66 @@ const Dashboard = () => {
     return formatCurrency(typeof value === "number" ? value : 0);
   };
 
+  const handleGenerateReport = () => {
+    try {
+      setIsGeneratingPDF(true);
+
+      // Chamada direta para o gerador de PDF usando os dados do estado
+      generateFinancialReport({
+        summary: {
+          totalExpenses: summary.totalExpenses,
+          totalIncomes: summary.totalIncomes,
+          balance: summary.balance,
+          expensesByCategory: summary.expensesByCategory.map((cat) => ({
+            ...cat,
+            percentage: (cat.amount / (summary.totalExpenses || 1)) * 100,
+          })),
+        },
+        historical: {
+          history: monthlyItemsData,
+        },
+        month,
+        year,
+      });
+    } catch (error) {
+      console.error("Erro ao gerar relatório:", error);
+      alert("Erro ao gerar o relatório.");
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
   return (
     <div className="container-app py-6">
-      <div className="flex flex-col md:flex-row items-center justify-between md:itens-center mb-6">
+      <div className="flex flex-col md:flex-row items-center justify-between md:itens-center mb-6 gap-4">
         <h1 className="text-2xl font-bold mb-4 md:mb-0">Dashboard</h1>
 
-        <MonthYearSelect
-          month={month}
-          onMonthChange={setMonth}
-          year={year}
-          onYearChange={setYear}
-        />
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+          <MonthYearSelect
+            month={month}
+            onMonthChange={setMonth}
+            year={year}
+            onYearChange={setYear}
+          />
+
+          <button
+            onClick={handleGenerateReport}
+            disabled={isGeneratingPDF}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
+          >
+            {isGeneratingPDF ? (
+              <>
+                <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
+                <span>Gerando...</span>
+              </>
+            ) : (
+              <>
+                <FileText size={18} />
+                <span>Gerar Relatório</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -81,10 +135,7 @@ const Dashboard = () => {
           glowEffect={summary.balance > 0}
         >
           <p
-            className={`text-xl font-semibold mt-2
-          
-          ${summary.balance > 0 ? "text-primary-500" : "text-red-600"}
-          `}
+            className={`text-xl font-semibold mt-2 ${summary.balance > 0 ? "text-primary-500" : "text-red-600"}`}
           >
             {formatCurrency(summary.balance)}
           </p>
@@ -94,10 +145,7 @@ const Dashboard = () => {
           icon={<ArrowUp size={20} className="text-primary-500" />}
           title="Receitas"
         >
-          <p
-            className={`text-xl font-semibold mt-2 text-primary-500
-          `}
-          >
+          <p className="text-xl font-semibold mt-2 text-primary-500">
             {formatCurrency(summary.totalIncomes)}
           </p>
         </Card>
@@ -106,10 +154,7 @@ const Dashboard = () => {
           icon={<ArrowDown size={20} className="text-red-600" />}
           title="Despesas"
         >
-          <p
-            className={`text-xl font-semibold mt-2 text-red-600
-          `}
-          >
+          <p className="text-xl font-semibold mt-2 text-red-600">
             {formatCurrency(summary.totalExpenses)}
           </p>
         </Card>
@@ -135,10 +180,7 @@ const Dashboard = () => {
                     nameKey="categoryName"
                   >
                     {summary.expensesByCategory.map((entry) => (
-                      <Cell
-                        key={entry.categoryId}
-                        fill={entry.categoryColor}
-                      ></Cell>
+                      <Cell key={entry.categoryId} fill={entry.categoryColor} />
                     ))}
                   </Pie>
                   <Tooltip formatter={formatToolTipValue} />
