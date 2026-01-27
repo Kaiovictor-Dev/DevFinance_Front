@@ -3,8 +3,13 @@ import MonthYearSelect from "../components/MonthYearSelect";
 import {
   getTransactionsMonthly,
   getTransactionsSummary,
+  getTransactions,
 } from "../services/transactionService";
-import type { MonthlyItem, TransactionSummary } from "../types/transactions";
+import type {
+  MonthlyItem,
+  TransactionSummary,
+  Transaction,
+} from "../types/transactions";
 import Card from "../components/Card";
 import {
   ArrowDown,
@@ -28,7 +33,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { generateFinancialReport } from "../utils/PdfGenerator"; // Importe a função que criamos acima
+import { generateFinancialReport } from "../utils/PdfGenerator";
 
 const initialSummary: TransactionSummary = {
   balance: 0,
@@ -65,11 +70,17 @@ const Dashboard = () => {
     return formatCurrency(typeof value === "number" ? value : 0);
   };
 
-  const handleGenerateReport = () => {
+  const handleGenerateReport = async () => {
     try {
       setIsGeneratingPDF(true);
 
-      // Chamada direta para o gerador de PDF usando os dados do estado
+      // Buscar todas as transações do mês selecionado
+      const transactions = await getTransactions({
+        month,
+        year,
+      });
+
+      // Gerar o relatório com todas as informações
       generateFinancialReport({
         summary: {
           totalExpenses: summary.totalExpenses,
@@ -83,6 +94,7 @@ const Dashboard = () => {
         historical: {
           history: monthlyItemsData,
         },
+        transactions: transactions,
         month,
         year,
       });

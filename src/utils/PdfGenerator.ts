@@ -5,6 +5,7 @@ import type {
   Content,
   ContentText,
 } from "pdfmake/interfaces";
+import type { Transaction } from "../types/transactions";
 
 if (pdfMake.vfs === undefined) {
   const fonts = pdfFonts as any;
@@ -39,6 +40,7 @@ export interface HistoricalData {
 export interface ReportData {
   summary: SummaryData;
   historical: HistoricalData;
+  transactions: Transaction[];
   month: number;
   year: number;
 }
@@ -72,6 +74,16 @@ class FinancialReportGenerator {
       style: "currency",
       currency: "BRL",
     }).format(value);
+  }
+
+  private formatDate(dateString: string | Date): string {
+    const date =
+      typeof dateString === "string" ? new Date(dateString) : dateString;
+    return date.toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
   }
 
   private generateHeader(month: number, year: number): Content[] {
@@ -135,10 +147,141 @@ class FinancialReportGenerator {
     ];
   }
 
+  private generateTransactionsSection(transactions: Transaction[]): Content[] {
+    if (!transactions.length) return [];
+
+    // Separar transações por tipo
+    const incomes = transactions.filter((t) => t.type === "income");
+    const expenses = transactions.filter((t) => t.type === "expense");
+
+    const content: Content[] = [
+      {
+        text: "TRANSAÇÕES DO MÊS",
+        style: "sectionTitle",
+        margin: [0, 15, 0, 10],
+        pageBreak: "before",
+      } as ContentText,
+    ];
+
+    // Seção de Receitas
+    if (incomes.length > 0) {
+      const incomesTableBody: any[][] = [
+        [
+          { text: "Data", style: "tableHeader" },
+          { text: "Descrição", style: "tableHeader" },
+          { text: "Categoria", style: "tableHeader" },
+          { text: "Valor", style: "tableHeader", alignment: "right" },
+        ],
+      ];
+
+      incomes.forEach((transaction) => {
+        incomesTableBody.push([
+          {
+            text: this.formatDate(transaction.date),
+            style: "tableCell",
+            fontSize: 9,
+          },
+          {
+            text: transaction.description,
+            style: "tableCell",
+            fontSize: 9,
+          },
+          {
+            text: transaction.category.name,
+            style: "tableCell",
+            fontSize: 9,
+          },
+          {
+            text: this.formatCurrency(transaction.amount),
+            style: "tableCell",
+            alignment: "right",
+            color: COLORS.success,
+            bold: true,
+            fontSize: 9,
+          },
+        ]);
+      });
+
+      content.push(
+        {
+          text: "RECEITAS",
+          style: "subsectionTitle",
+          margin: [0, 10, 0, 5],
+        } as ContentText,
+        {
+          table: {
+            headerRows: 1,
+            widths: ["auto", "*", "auto", "auto"],
+            body: incomesTableBody,
+          },
+          layout: "lightHorizontalLines",
+          margin: [0, 0, 0, 15],
+        },
+      );
+    }
+
+    // Seção de Despesas
+    if (expenses.length > 0) {
+      const expensesTableBody: any[][] = [
+        [
+          { text: "Data", style: "tableHeader" },
+          { text: "Descrição", style: "tableHeader" },
+          { text: "Categoria", style: "tableHeader" },
+          { text: "Valor", style: "tableHeader", alignment: "right" },
+        ],
+      ];
+
+      expenses.forEach((transaction) => {
+        expensesTableBody.push([
+          {
+            text: this.formatDate(transaction.date),
+            style: "tableCell",
+            fontSize: 9,
+          },
+          {
+            text: transaction.description,
+            style: "tableCell",
+            fontSize: 9,
+          },
+          {
+            text: transaction.category.name,
+            style: "tableCell",
+            fontSize: 9,
+          },
+          {
+            text: this.formatCurrency(transaction.amount),
+            style: "tableCell",
+            alignment: "right",
+            color: COLORS.danger,
+            bold: true,
+            fontSize: 9,
+          },
+        ]);
+      });
+
+      content.push(
+        {
+          text: "DESPESAS",
+          style: "subsectionTitle",
+          margin: [0, 10, 0, 5],
+        } as ContentText,
+        {
+          table: {
+            headerRows: 1,
+            widths: ["auto", "*", "auto", "auto"],
+            body: expensesTableBody,
+          },
+          layout: "lightHorizontalLines",
+        },
+      );
+    }
+
+    return content;
+  }
+
   private generateHistoricalSection(historical: HistoricalData): Content[] {
     if (!historical.history.length) return [];
 
-    // O segredo está em tipar o body como any[][] para evitar o erro de tocItem
     const tableBody: any[][] = [
       [
         { text: "Mês", style: "tableHeader" },
@@ -198,11 +341,13 @@ class FinancialReportGenerator {
         ...this.generateHeader(data.month, data.year),
         ...this.generateSummarySection(data.summary),
         ...this.generateHistoricalSection(data.historical),
+        ...this.generateTransactionsSection(data.transactions),
       ],
       styles: {
         header: { fontSize: 22, bold: true, color: COLORS.primary },
         subheader: { fontSize: 14, color: COLORS.gray },
         sectionTitle: { fontSize: 12, bold: true, margin: [0, 15, 0, 5] },
+        subsectionTitle: { fontSize: 11, bold: true, color: COLORS.gray },
         cardTitle: { fontSize: 10, bold: true, color: COLORS.gray },
         tableHeader: { fontSize: 10, bold: true, fillColor: COLORS.light },
         tableCell: { fontSize: 10 },
