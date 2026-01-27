@@ -5,11 +5,7 @@ import {
   getTransactionsSummary,
   getTransactions,
 } from "../services/transactionService";
-import type {
-  MonthlyItem,
-  TransactionSummary,
-  Transaction,
-} from "../types/transactions";
+import type { MonthlyItem, TransactionSummary } from "../types/transactions";
 import Card from "../components/Card";
 import {
   ArrowDown,
