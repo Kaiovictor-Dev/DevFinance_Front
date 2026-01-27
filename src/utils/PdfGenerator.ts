@@ -1,5 +1,3 @@
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
 import type {
   TDocumentDefinitions,
   Content,
@@ -7,10 +5,9 @@ import type {
 } from "pdfmake/interfaces";
 import type { Transaction } from "../types/transactions";
 
-if (pdfMake.vfs === undefined) {
-  const fonts = pdfFonts as any;
-  pdfMake.vfs = fonts.pdfMake ? fonts.pdfMake.vfs : fonts.vfs;
-}
+/* =======================
+   TIPAGENS
+======================= */
 
 export interface ExpenseByCategory {
   categoryId: string;
@@ -45,6 +42,10 @@ export interface ReportData {
   year: number;
 }
 
+/* =======================
+   CONSTANTES
+======================= */
+
 const COLORS = {
   primary: "#1a73e8",
   success: "#34a853",
@@ -68,6 +69,10 @@ const MONTHS = [
   "Dezembro",
 ];
 
+/* =======================
+   CLASSE GERADORA
+======================= */
+
 class FinancialReportGenerator {
   private formatCurrency(value: number): string {
     return new Intl.NumberFormat("pt-BR", {
@@ -79,6 +84,7 @@ class FinancialReportGenerator {
   private formatDate(dateString: string | Date): string {
     const date =
       typeof dateString === "string" ? new Date(dateString) : dateString;
+
     return date.toLocaleDateString("pt-BR", {
       day: "2-digit",
       month: "2-digit",
@@ -150,7 +156,6 @@ class FinancialReportGenerator {
   private generateTransactionsSection(transactions: Transaction[]): Content[] {
     if (!transactions.length) return [];
 
-    // Separar transações por tipo
     const incomes = transactions.filter((t) => t.type === "income");
     const expenses = transactions.filter((t) => t.type === "expense");
 
@@ -163,41 +168,30 @@ class FinancialReportGenerator {
       } as ContentText,
     ];
 
-    // Seção de Receitas
-    if (incomes.length > 0) {
-      const incomesTableBody: any[][] = [
+    if (incomes.length) {
+      const body: any[][] = [
         [
           { text: "Data", style: "tableHeader" },
           { text: "Descrição", style: "tableHeader" },
           { text: "Categoria", style: "tableHeader" },
-          { text: "Valor", style: "tableHeader", alignment: "right" },
+          {
+            text: "Valor",
+            style: "tableHeader",
+            alignment: "right",
+          },
         ],
       ];
 
-      incomes.forEach((transaction) => {
-        incomesTableBody.push([
+      incomes.forEach((t) => {
+        body.push([
+          this.formatDate(t.date),
+          t.description,
+          t.category.name,
           {
-            text: this.formatDate(transaction.date),
-            style: "tableCell",
-            fontSize: 9,
-          },
-          {
-            text: transaction.description,
-            style: "tableCell",
-            fontSize: 9,
-          },
-          {
-            text: transaction.category.name,
-            style: "tableCell",
-            fontSize: 9,
-          },
-          {
-            text: this.formatCurrency(transaction.amount),
-            style: "tableCell",
+            text: this.formatCurrency(t.amount),
             alignment: "right",
             color: COLORS.success,
             bold: true,
-            fontSize: 9,
           },
         ]);
       });
@@ -212,7 +206,7 @@ class FinancialReportGenerator {
           table: {
             headerRows: 1,
             widths: ["auto", "*", "auto", "auto"],
-            body: incomesTableBody,
+            body,
           },
           layout: "lightHorizontalLines",
           margin: [0, 0, 0, 15],
@@ -220,41 +214,30 @@ class FinancialReportGenerator {
       );
     }
 
-    // Seção de Despesas
-    if (expenses.length > 0) {
-      const expensesTableBody: any[][] = [
+    if (expenses.length) {
+      const body: any[][] = [
         [
           { text: "Data", style: "tableHeader" },
           { text: "Descrição", style: "tableHeader" },
           { text: "Categoria", style: "tableHeader" },
-          { text: "Valor", style: "tableHeader", alignment: "right" },
+          {
+            text: "Valor",
+            style: "tableHeader",
+            alignment: "right",
+          },
         ],
       ];
 
-      expenses.forEach((transaction) => {
-        expensesTableBody.push([
+      expenses.forEach((t) => {
+        body.push([
+          this.formatDate(t.date),
+          t.description,
+          t.category.name,
           {
-            text: this.formatDate(transaction.date),
-            style: "tableCell",
-            fontSize: 9,
-          },
-          {
-            text: transaction.description,
-            style: "tableCell",
-            fontSize: 9,
-          },
-          {
-            text: transaction.category.name,
-            style: "tableCell",
-            fontSize: 9,
-          },
-          {
-            text: this.formatCurrency(transaction.amount),
-            style: "tableCell",
+            text: this.formatCurrency(t.amount),
             alignment: "right",
             color: COLORS.danger,
             bold: true,
-            fontSize: 9,
           },
         ]);
       });
@@ -269,7 +252,7 @@ class FinancialReportGenerator {
           table: {
             headerRows: 1,
             widths: ["auto", "*", "auto", "auto"],
-            body: expensesTableBody,
+            body,
           },
           layout: "lightHorizontalLines",
         },
@@ -282,7 +265,7 @@ class FinancialReportGenerator {
   private generateHistoricalSection(historical: HistoricalData): Content[] {
     if (!historical.history.length) return [];
 
-    const tableBody: any[][] = [
+    const body: any[][] = [
       [
         { text: "Mês", style: "tableHeader" },
         { text: "Receitas", style: "tableHeader", alignment: "right" },
@@ -291,25 +274,22 @@ class FinancialReportGenerator {
       ],
     ];
 
-    historical.history.forEach((month) => {
-      const balance = month.income - month.expenses;
-      tableBody.push([
-        { text: month.name, style: "tableCell" },
+    historical.history.forEach((m) => {
+      const balance = m.income - m.expenses;
+      body.push([
+        m.name,
         {
-          text: this.formatCurrency(month.income),
-          style: "tableCell",
+          text: this.formatCurrency(m.income),
           alignment: "right",
           color: COLORS.success,
         },
         {
-          text: this.formatCurrency(month.expenses),
-          style: "tableCell",
+          text: this.formatCurrency(m.expenses),
           alignment: "right",
           color: COLORS.danger,
         },
         {
           text: this.formatCurrency(balance),
-          style: "tableCell",
           alignment: "right",
           bold: true,
           color: balance >= 0 ? COLORS.success : COLORS.danger,
@@ -327,14 +307,24 @@ class FinancialReportGenerator {
         table: {
           headerRows: 1,
           widths: ["*", "auto", "auto", "auto"],
-          body: tableBody,
+          body,
         },
         layout: "lightHorizontalLines",
       },
     ];
   }
 
-  public generate(data: ReportData): void {
+  /* =======================
+     MÉTODO PRINCIPAL
+  ======================= */
+
+  public async generate(data: ReportData): Promise<void> {
+    const pdfMakeModule = await import("pdfmake/build/pdfmake");
+    const pdfFontsModule: any = await import("pdfmake/build/vfs_fonts");
+
+    const pdfMake = pdfMakeModule.default;
+    pdfMake.vfs = pdfFontsModule.pdfMake?.vfs || pdfFontsModule.vfs;
+
     const docDefinition: TDocumentDefinitions = {
       pageSize: "A4",
       content: [
@@ -346,10 +336,18 @@ class FinancialReportGenerator {
       styles: {
         header: { fontSize: 22, bold: true, color: COLORS.primary },
         subheader: { fontSize: 14, color: COLORS.gray },
-        sectionTitle: { fontSize: 12, bold: true, margin: [0, 15, 0, 5] },
-        subsectionTitle: { fontSize: 11, bold: true, color: COLORS.gray },
+        sectionTitle: { fontSize: 12, bold: true },
+        subsectionTitle: {
+          fontSize: 11,
+          bold: true,
+          color: COLORS.gray,
+        },
         cardTitle: { fontSize: 10, bold: true, color: COLORS.gray },
-        tableHeader: { fontSize: 10, bold: true, fillColor: COLORS.light },
+        tableHeader: {
+          fontSize: 10,
+          bold: true,
+          fillColor: COLORS.light,
+        },
         tableCell: { fontSize: 10 },
       },
       defaultStyle: { font: "Roboto" },
@@ -361,6 +359,12 @@ class FinancialReportGenerator {
   }
 }
 
-export const generateFinancialReport = (data: ReportData): void => {
-  new FinancialReportGenerator().generate(data);
+/* =======================
+   FUNÇÃO EXPORTADA
+======================= */
+
+export const generateFinancialReport = async (
+  data: ReportData,
+): Promise<void> => {
+  await new FinancialReportGenerator().generate(data);
 };
